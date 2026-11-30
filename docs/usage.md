@@ -35,26 +35,26 @@ An [example samplesheet](../assets/samplesheet.csv) has been provided with the p
 
 ```json
 [
-    {
-        "sample": "sampleQ",
-        "mlst_alleles": "https://raw.githubusercontent.com/phac-nml/gasnomenclature/dev/tests/data/reports/sampleQ.mlst.json",
-        "genomic_address_name": ""
-    },
-    {
-        "sample": "sample1",
-        "mlst_alleles": "https://raw.githubusercontent.com/phac-nml/gasnomenclature/dev/tests/data/reports/sample1.mlst.json",
-        "genomic_address_name": "1.1.1"
-    },
-    {
-        "sample": "sample2",
-        "mlst_alleles": "https://raw.githubusercontent.com/phac-nml/gasnomenclature/dev/tests/data/reports/sample2.mlst.json",
-        "genomic_address_name": "1.1.1"
-    },
-    {
-        "sample": "sample3",
-        "mlst_alleles": "https://raw.githubusercontent.com/phac-nml/gasnomenclature/dev/tests/data/reports/sample3.mlst.json",
-        "genomic_address_name": "1.1.2"
-    }
+  {
+    "sample": "sampleQ",
+    "mlst_alleles": "https://raw.githubusercontent.com/phac-nml/gasnomenclature/dev/tests/data/reports/sampleQ.mlst.json",
+    "genomic_address_name": ""
+  },
+  {
+    "sample": "sample1",
+    "mlst_alleles": "https://raw.githubusercontent.com/phac-nml/gasnomenclature/dev/tests/data/reports/sample1.mlst.json",
+    "genomic_address_name": "1.1.1"
+  },
+  {
+    "sample": "sample2",
+    "mlst_alleles": "https://raw.githubusercontent.com/phac-nml/gasnomenclature/dev/tests/data/reports/sample2.mlst.json",
+    "genomic_address_name": "1.1.1"
+  },
+  {
+    "sample": "sample3",
+    "mlst_alleles": "https://raw.githubusercontent.com/phac-nml/gasnomenclature/dev/tests/data/reports/sample3.mlst.json",
+    "genomic_address_name": "1.1.2"
+  }
 ]
 ```
 
