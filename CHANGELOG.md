@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - A Genomic Address Service Nomenclature-specific JSON output schema that the nf-iridanext plugin will automatically validate its output against. Currently, this schema enforcement is only enabled during testing. [PR 96](https://github.com/phac-nml/gasnomenclature/pull/96)
+- Added support for JSON-formatted sample sheets. [PR 97](https://github.com/phac-nml/gasnomenclature/pull/97)
 
 ## [0.9.2] - 2026/04/9
 

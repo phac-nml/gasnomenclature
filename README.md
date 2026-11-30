@@ -16,7 +16,34 @@ The input to the pipeline is a standard sample sheet (passed as `--input samples
 | sampleQ | sampleQ.mlst.json |                      |
 | sampleF | sampleF.mlst.json |                      |
 
-The structure of this file is defined in [assets/schema_input.json](assets/schema_input.json). Validation of the sample sheet is performed by [nf-validation](https://nextflow-io.github.io/nf-validation/).
+The structure of this file is defined in [assets/schema_input.json](assets/schema_input.json). Validation of the sample sheet is performed by [nf-schema](https://nextflow-io.github.io/nf-schema/).
+
+Alternatively, a JSON-formatted sample sheet may be provided:
+
+```json
+[
+    {
+        "sample": "sampleQ",
+        "mlst_alleles": "https://raw.githubusercontent.com/phac-nml/gasnomenclature/dev/tests/data/reports/sampleQ.mlst.json",
+        "genomic_address_name": ""
+    },
+    {
+        "sample": "sample1",
+        "mlst_alleles": "https://raw.githubusercontent.com/phac-nml/gasnomenclature/dev/tests/data/reports/sample1.mlst.json",
+        "genomic_address_name": "1.1.1"
+    },
+    {
+        "sample": "sample2",
+        "mlst_alleles": "https://raw.githubusercontent.com/phac-nml/gasnomenclature/dev/tests/data/reports/sample2.mlst.json",
+        "genomic_address_name": "1.1.1"
+    },
+    {
+        "sample": "sample3",
+        "mlst_alleles": "https://raw.githubusercontent.com/phac-nml/gasnomenclature/dev/tests/data/reports/sample3.mlst.json",
+        "genomic_address_name": "1.1.2"
+    }
+]
+```
 
 Details on the columns can be found in the [Full samplesheet](docs/usage.md#full-samplesheet) documentation.
 

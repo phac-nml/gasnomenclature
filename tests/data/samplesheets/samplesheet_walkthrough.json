@@ -1,0 +1,12 @@
+[
+    {
+        "sample": "E",
+        "mlst_alleles": "https://raw.githubusercontent.com/phac-nml/gasnomenclature/refs/heads/dev/tests/data/reports/E.mlst.json",
+        "genomic_address_name": ""
+    },
+    {
+        "sample": "F",
+        "mlst_alleles": "https://raw.githubusercontent.com/phac-nml/gasnomenclature/refs/heads/dev/tests/data/reports/F.mlst.json",
+        "genomic_address_name": ""
+    }
+]
