@@ -86,22 +86,19 @@ workflow GAS_NOMENCLATURE {
     // Cast all the metadata to strings:
     // This is to fix a bug with loading CSV sample sheets with nf-schema.
     // Must be done before ID replacement below.
+    convert_to_string = ["irida_id", "id", "genomic_address_name"]
+
     input = input.map { meta, mlst_file ->
-
-        // This prevents empty metadata from being converted to the "[]" string,
-        // which causes problems when correcting IDs below.
-        convert_to_string = ["irida_id", "id", "genomic_address_name"]
-
         // for each key:
         //   if key is one to convert:
-        //     if value for key exists (not null):
+        //     if value for key exists (not null and not []):
         //       convert to string
-        //     else (null):
-        //       convert to empty string ("")
+        //     else (null or [])::
+        //       convert to empty string ("") (prevents nulls and [] from being converted incorrectly)
         //   else:
         //     leave unchanged
         meta = meta.collectEntries([:]){ key, value ->
-            convert_to_string.contains(key) ? (meta[key] ? [key, value.toString()] : [key, ""]) : [key, value]
+            convert_to_string.contains(key) ? ((meta[key] != null && meta[key] != []) ? [key, value.toString()] : [key, ""]) : [key, value]
         }
 
         tuple(meta, mlst_file)
