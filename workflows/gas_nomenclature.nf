@@ -93,7 +93,7 @@ workflow GAS_NOMENCLATURE {
         //   if key is one to convert:
         //     if value for key exists (not null and not []):
         //       convert to string
-        //     else (null):
+        //     else (null or [])::
         //       convert to empty string ("") (prevents nulls and [] from being converted incorrectly)
         //   else:
         //     leave unchanged
