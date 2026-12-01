@@ -1,10 +1,11 @@
 nextflow_pipeline {
 
-    name "Integration test of nomenclature assignment pipeline"
+    name "Integration test of nomenclature assignment pipeline (CSV)"
     script "main.nf"
 
     test("Small-scale test of full pipeline"){
         tag "pipeline_success"
+        tag "csv_samplesheet"
 
         when{
             params {
@@ -61,6 +62,7 @@ nextflow_pipeline {
 
     test("Small-scale test of full pipeline with scaled distances"){
         tag "pipeline_success_scaled"
+        tag "csv_samplesheet"
 
         when{
             params {
@@ -116,6 +118,7 @@ nextflow_pipeline {
 
     test("Small-scale test of full pipeline with multiple queries"){
         tag "pipeline_success_multiple_queries"
+        tag "csv_samplesheet"
 
         when{
             params {
@@ -177,6 +180,7 @@ nextflow_pipeline {
 
     test("Small-scale test of full pipeline with gzipped MLST JSON"){
         tag "Gzipped_MLST_JSON"
+        tag "csv_samplesheet"
 
         when{
             params {
@@ -217,6 +221,7 @@ nextflow_pipeline {
         // This tests the pipelines ability to handle and correct for this problem.
 
         tag "mismatched_IDs"
+        tag "csv_samplesheet"
 
         when{
             params {
@@ -271,6 +276,7 @@ nextflow_pipeline {
         // This test evaluates the pipeline's ability to address this issue by removing keys that do not match the sampleID.
 
         tag "multiple_keys_with_matching_ID"
+        tag "csv_samplesheet"
 
         when{
             params {
@@ -323,6 +329,7 @@ nextflow_pipeline {
         // This test ensures the pipeline can handle and resolve this issue by retaining only the first JSON key entry and renaming it to match the sampleID.
 
         tag "multiple_keys_without_matching_ID"
+        tag "csv_samplesheet"
 
         when{
             params {
@@ -372,6 +379,7 @@ nextflow_pipeline {
 
     test("Testing when provided MLST JSON file(s) are empty."){
         tag "empty_JSON"
+        tag "csv_samplesheet"
 
         when{
             params {
@@ -390,6 +398,7 @@ nextflow_pipeline {
         // For integration in IRIDA-Next there needs to be an option to have the input file include a sample_name column
 
         tag "add-sample-name"
+        tag "csv_samplesheet"
 
         when{
             params {
@@ -440,6 +449,7 @@ nextflow_pipeline {
         // This is useful for large datasets to increase parallelism and reduce memory usage.
 
         tag "batch-size"
+        tag "csv_samplesheet"
 
         when{
             params {
@@ -488,6 +498,7 @@ nextflow_pipeline {
         // The data is based off the GAS walkthrough here:
         // https://github.com/phac-nml/genomic_address_service/blob/b440df37e56bd07e8661a14407de82bed4944fc4/docs/overview.md#gas-call-clustering-new-samples
         tag "pipeline_no_addresses_in_samplesheet"
+        tag "csv_samplesheet"
 
         when{
             params {
@@ -579,6 +590,7 @@ nextflow_pipeline {
         // The data is partially based off the GAS walkthrough here:
         // https://github.com/phac-nml/genomic_address_service/blob/b440df37e56bd07e8661a14407de82bed4944fc4/docs/overview.md#gas-call-clustering-new-samples
         tag "pipeline_large_gzip_profiles_clusters"
+        tag "csv_samplesheet"
 
         when{
             params {
@@ -668,6 +680,7 @@ nextflow_pipeline {
     test("Testing for when there are repeat MLST allele files in multiple batches"){
         // Previous versions of the pipeline would fail if there were repeat MLST allele files in the samplesheet.
         tag "repeat-mlst"
+        tag "csv_samplesheet"
 
         when{
             params {
@@ -714,6 +727,7 @@ nextflow_pipeline {
     test("Testing for when there are repeat MLST allele files in one single batch"){
         // Previous versions of the pipeline would fail if there were repeat MLST allele files in the samplesheet.
         tag "repeat-mlst-single-batch"
+        tag "csv_samplesheet"
 
         when{
             params {
@@ -759,6 +773,7 @@ nextflow_pipeline {
 
     test("Testing for when there are repeat MLST allele files & repeat sample_name"){
         tag "repeat-mlst-and-name"
+        tag "csv_samplesheet"
 
         when{
             params {
@@ -795,8 +810,10 @@ nextflow_pipeline {
             assert actual_calls.text == expected_calls.text
         }
     }
-        test("Small-scale test of full pipeline with loci-reduction"){
+
+    test("Small-scale test of full pipeline with loci-reduction"){
         tag "pipeline_reduce_loci"
+        tag "csv_samplesheet"
 
         when{
             params {

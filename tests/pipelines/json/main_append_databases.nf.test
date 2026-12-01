@@ -1,0 +1,292 @@
+nextflow_pipeline {
+
+    name "Integration Tests for appending additional profiles and cluster addresses (JSON)"
+    script "main.nf"
+
+    test("Test pipeline when profile and cluster databases provided") {
+        tag "pipeline_databases_appended"
+        tag "json_samplesheet"
+
+        when {
+            params {
+                input = "$baseDir/tests/data/samplesheets/samplesheet1.json"
+                outdir = "results"
+
+                db_profiles = "$baseDir/tests/data/databases/additional_profiles.tsv"
+                db_clusters = "$baseDir/tests/data/databases/additional_clusters.tsv"
+
+                skip_prefix_background = true // Skip preprocessing of profiles to remove background prefix
+                skip_reduce_loci = true // Skip reducing loci in profiles to minimum number
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert path("$launchDir/results").exists()
+
+            def combined_stdout = workflow.stdout.join(",")
+            assert combined_stdout.contains("JSON did not match schema") == false
+
+            // Check merged profiles after appending additional database of profiles
+            def actual_profile_ref = path("$launchDir/results/append/profiles_ref.tsv")
+            def expected_profile_tsv = path("$baseDir/tests/data/profiles/expected_profiles_append.tsv")
+            assert actual_profile_ref.text == expected_profile_tsv.text
+
+            // Check computed pairwise distances
+            def actual_distances = path("$launchDir/results/distances/results.text")
+            def expected_distances = path("$baseDir/tests/data/distances/expected_dists_append.txt")
+            assert actual_distances.text == expected_distances.text
+
+            // Verify cluster file after appending additional database of cluster addresses
+            def actual_cluster = path("$launchDir/results/append/reference_clusters.tsv")
+            def expected_cluster = path("$baseDir/tests/data/clusters/expected_clusters_append.txt")
+            assert actual_cluster.text == expected_cluster.text
+
+            // Check called clusters
+            def actual_calls = path("$launchDir/results/call/Called/results.text")
+            def expected_calls = path("$baseDir/tests/data/called/expected_results_append.txt")
+            assert actual_calls.text == expected_calls.text
+
+            // Check IRIDA Next JSON output
+            assert path("$launchDir/results/iridanext.output.json").exists()
+
+            def iridanext_json = path("$launchDir/results/iridanext.output.json").json
+            def iridanext_global = iridanext_json.files.global
+            def iridanext_metadata = iridanext_json.metadata.samples
+
+            assert iridanext_global.sort { it.path} == path("$baseDir/tests/data/irida/append_iridanext.output.json").json.files.global.sort { it.path}
+
+            assert iridanext_metadata.size() == 1 && iridanext_metadata.containsKey("sampleQ")
+            assert iridanext_metadata.sampleQ."genomic_address_name" == "1.1.3"
+        }
+    }
+
+    test("Test fail pipeline if only the profiles database provided") {
+        tag "pipeline_failure_only_profiles_database"
+        tag "json_samplesheet"
+
+        when {
+            params {
+                input = "$baseDir/tests/data/samplesheets/samplesheet1.json"
+                outdir = "results"
+
+                db_profiles = "$baseDir/tests/data/databases/additional_profiles.tsv"
+
+                skip_prefix_background = true // Skip preprocessing of profiles to remove background prefix
+                skip_reduce_loci = true // Skip reducing loci in profiles to minimum number
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert workflow.stdout.contains("Both '--db_profiles' and '--db_clusters' parameters must be provided together.")
+        }
+    }
+
+    test("Test fail pipeline if only the clusters database provided") {
+        tag "pipeline_failure_only_clusters_database"
+        tag "json_samplesheet"
+
+        when {
+            params {
+                input = "$baseDir/tests/data/samplesheets/samplesheet1.json"
+                outdir = "results"
+
+                db_clusters = "$baseDir/tests/data/databases/additional_clusters.tsv"
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert workflow.stdout.contains("Both '--db_profiles' and '--db_clusters' parameters must be provided together.")
+        }
+    }
+
+    test("Test pipeline when profile and cluster databases provided are gzipped") {
+        tag "pipeline_databases_appended_gz"
+        tag "json_samplesheet"
+
+        when {
+            params {
+                input = "$baseDir/tests/data/samplesheets/samplesheet1.json"
+                outdir = "results"
+
+                db_profiles = "$baseDir/tests/data/databases/additional_profiles.tsv.gz"
+                db_clusters = "$baseDir/tests/data/databases/additional_clusters.tsv.gz"
+
+                skip_prefix_background = true // Skip preprocessing of profiles to remove background prefix
+                skip_reduce_loci = true // Skip reducing loci in profiles to minimum number
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert path("$launchDir/results").exists()
+
+            def combined_stdout = workflow.stdout.join(",")
+            assert combined_stdout.contains("JSON did not match schema") == false
+
+            // Check merged profiles after appending additional database of profiles
+            def actual_profile_ref = path("$launchDir/results/append/profiles_ref.tsv")
+            def expected_profile_tsv = path("$baseDir/tests/data/profiles/expected_profiles_append.tsv")
+            assert actual_profile_ref.text == expected_profile_tsv.text
+
+            // Verify cluster file after appending additional database of cluster addresses
+            def actual_cluster = path("$launchDir/results/append/reference_clusters.tsv")
+            def expected_cluster = path("$baseDir/tests/data/clusters/expected_clusters_append.txt")
+            assert actual_cluster.text == expected_cluster.text
+
+            // Check called clusters
+            def actual_calls = path("$launchDir/results/call/Called/results.text")
+            def expected_calls = path("$baseDir/tests/data/called/expected_results_append.txt")
+            assert actual_calls.text == expected_calls.text
+        }
+    }
+
+    test("Test pipeline when appended profiles or clusters have sample_id overlap") {
+        tag "pipeline_databases_sampleid_overlap"
+        tag "json_samplesheet"
+
+        when {
+            params {
+                input = "$baseDir/tests/data/samplesheets/samplesheet1.json"
+                outdir = "results"
+
+                db_profiles = "$baseDir/tests/data/databases/additional_profiles_overlap.tsv"
+                db_clusters = "$baseDir/tests/data/databases/additional_clusters_overlap.tsv"
+
+                skip_prefix_background = false // Preprocessing of profiles required due to overlap to remove background prefix
+                skip_reduce_loci = true // Skip reducing loci in profiles to minimum number
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert path("$launchDir/results").exists()
+
+            def combined_stdout = workflow.stdout.join(",")
+            assert combined_stdout.contains("JSON did not match schema") == false
+
+            // Check merged profiles after appending additional database of profiles
+            def actual_profile_ref = path("$launchDir/results/append/profiles_ref.tsv")
+            def expected_profile_tsv = path("$baseDir/tests/data/profiles/expected_profiles_overlap.tsv")
+            assert actual_profile_ref.text == expected_profile_tsv.text
+
+            // Verify cluster file after appending additional database of cluster addresses
+            def actual_cluster = path("$launchDir/results/append/reference_clusters.tsv")
+            def expected_cluster = path("$baseDir/tests/data/clusters/expected_clusters_overlap.tsv")
+            assert actual_cluster.text == expected_cluster.text
+
+            // Check called clusters
+            def actual_calls = path("$launchDir/results/call/Called/results.text")
+            def expected_calls = path("$baseDir/tests/data/called/expected_results_overlap.txt")
+            assert actual_calls.text == expected_calls.text
+        }
+    }
+
+    test("Test fail pipeline if profile database loci are mismatched to samplesheet") {
+        tag "pipeline_failure_mismatch_profile_database_loci"
+        tag "json_samplesheet"
+
+        when {
+            params {
+                input = "$baseDir/tests/data/samplesheets/samplesheet1.json"
+                outdir = "results"
+
+                db_profiles = "$baseDir/tests/data/databases/additional_profiles_loci.tsv"
+                db_clusters = "$baseDir/tests/data/databases/additional_clusters.tsv"
+
+                skip_prefix_background = true // Skip preprocessing of profiles to remove background prefix
+                skip_reduce_loci = true // Skip reducing loci in profiles to minimum number
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert workflow.stdout.contains("  Error: Column headers do not match between reference_profiles and --db_profiles.")
+        }
+    }
+
+    test("Test fail pipeline if cluster database loci are mismatched to samplesheet") {
+        tag "pipeline_failure_mismatch_cluster_database_loci"
+        tag "json_samplesheet"
+
+        when {
+            params {
+                input = "$baseDir/tests/data/samplesheets/samplesheet1.json"
+                outdir = "results"
+
+                db_profiles = "$baseDir/tests/data/databases/additional_profiles.tsv"
+                db_clusters = "$baseDir/tests/data/databases/additional_clusters_loci.tsv"
+
+                skip_prefix_background = true // Skip preprocessing of profiles to remove background prefix
+                skip_reduce_loci = true // Skip reducing loci in profiles to minimum number
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert workflow.stdout.contains("  Error: Genomic address service levels do not match between initial_clusters and --db_clusters.")
+        }
+    }
+
+    test("Test pipeline when profile and cluster databases provided and preprocessing") {
+        tag "pipeline_databases_appended_preprocessed"
+        tag "json_samplesheet"
+
+        when {
+            params {
+                input = "$baseDir/tests/data/samplesheets/samplesheet1.json"
+                outdir = "results"
+
+                db_profiles = "$baseDir/tests/data/databases/additional_profiles.tsv"
+                db_clusters = "$baseDir/tests/data/databases/additional_clusters.tsv"
+
+                skip_prefix_background = false // Preprocessing of profiles to add @ to reference profiles
+                skip_reduce_loci = true // Skip reducing loci in profiles to minimum number
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert path("$launchDir/results").exists()
+
+            def combined_stdout = workflow.stdout.join(",")
+            assert combined_stdout.contains("JSON did not match schema") == false
+
+            // Check merged profiles after appending additional database of profiles
+            def actual_profile_ref = path("$launchDir/results/append/profiles_ref.tsv")
+            def expected_profile_tsv = path("$baseDir/tests/data/profiles/expected_profiles_append_preprocess.tsv")
+            assert actual_profile_ref.text == expected_profile_tsv.text
+
+            // Check computed pairwise distances
+            def actual_distances = path("$launchDir/results/distances/results.text")
+            def expected_distances = path("$baseDir/tests/data/distances/expected_dists_append_preprocess.txt")
+            assert actual_distances.text == expected_distances.text
+
+            // Verify cluster file after appending additional database of cluster addresses
+            def actual_cluster = path("$launchDir/results/append/reference_clusters.tsv")
+            def expected_cluster = path("$baseDir/tests/data/clusters/expected_clusters_append_preprocessed.txt")
+            assert actual_cluster.text == expected_cluster.text
+
+            // Check called clusters
+            def actual_calls = path("$launchDir/results/call/Called/results.text")
+            def expected_calls = path("$baseDir/tests/data/called/expected_results_append_processed.txt")
+            assert actual_calls.text == expected_calls.text
+
+            // Check IRIDA Next JSON output
+            assert path("$launchDir/results/iridanext.output.json").exists()
+
+            def iridanext_json = path("$launchDir/results/iridanext.output.json").json
+            def iridanext_global = iridanext_json.files.global
+            def iridanext_metadata = iridanext_json.metadata.samples
+
+            assert iridanext_global.sort { it.path} == path("$baseDir/tests/data/irida/append_iridanext.output.json").json.files.global.sort { it.path}
+            assert iridanext_json.files.samples.size() == 0
+
+            assert iridanext_metadata.size() == 1 && iridanext_metadata.containsKey("sampleQ")
+            assert iridanext_metadata.sampleQ."genomic_address_name" == "1.1.3"
+        }
+    }
+
+}

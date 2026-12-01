@@ -1,14 +1,15 @@
 nextflow_pipeline {
 
-    name "Integration Tests of adjusting gm_thresholds parameters"
+    name "Integration Tests of adjusting gm_thresholds parameters (JSON)"
     script "main.nf"
 
     test("Test fail pipeline if null threshold set") {
         tag "pipeline_failure_null_threshold"
+        tag "json_samplesheet"
 
         when {
             params {
-                input = "$baseDir/tests/data/samplesheets/samplesheet1.csv"
+                input = "$baseDir/tests/data/samplesheets/samplesheet1.json"
                 outdir = "results"
 
                 gm_thresholds = null
@@ -23,10 +24,11 @@ nextflow_pipeline {
 
     test("Test fail pipeline if empty threshold set") {
         tag "pipeline_failure_no_threshold"
+        tag "json_samplesheet"
 
         when {
             params {
-                input = "$baseDir/tests/data/samplesheets/samplesheet1.csv"
+                input = "$baseDir/tests/data/samplesheets/samplesheet1.json"
                 outdir = "results"
 
                 gm_thresholds = ""
@@ -35,16 +37,17 @@ nextflow_pipeline {
 
         then {
             assert workflow.failed
-            assert workflow.stdout.contains("ERROR ~ --gm_thresholds : Cannot pass null or empty string")
+            assert workflow.stdout.contains("ERROR ~ Validation of pipeline parameters failed!")
         }
     }
 
     test("Test fail pipeline if negative threshold set") {
         tag "pipeline_failure_negative_threshold"
+        tag "json_samplesheet"
 
         when {
             params {
-                input = "$baseDir/tests/data/samplesheets/samplesheet1.csv"
+                input = "$baseDir/tests/data/samplesheets/samplesheet1.json"
                 outdir = "results"
 
                 gm_thresholds = "-1"
@@ -53,16 +56,17 @@ nextflow_pipeline {
 
         then {
             assert workflow.failed
-            assert workflow.stderr.contains('* --gm_thresholds: string [-1] does not match pattern ^(\\d+(\\.\\d+)?,)*\\d+(\\.\\d+)?$ (-1)')
+            assert workflow.stderr.contains('* --gm_thresholds (-1): "-1" does not match regular expression ^(\\d+(\\.\\d+)?,)*\\d+(\\.\\d+)?$')
         }
     }
 
     test("Test fail pipeline if mismatch between thresholds and scaled distm") {
         tag "pipeline_failure_threshold_scaled"
+        tag "json_samplesheet"
 
         when {
             params {
-                input = "$baseDir/tests/data/samplesheets/samplesheet1.csv"
+                input = "$baseDir/tests/data/samplesheets/samplesheet1.json"
                 outdir = "results"
 
                 gm_thresholds = "200,50,0"
@@ -79,10 +83,11 @@ nextflow_pipeline {
 
     test("Test fail pipeline if mismatch between thresholds and hamming distm") {
         tag "pipeline_failure_threshold_hamming"
+        tag "json_samplesheet"
 
         when {
             params {
-                input = "$baseDir/tests/data/samplesheets/samplesheet1.csv"
+                input = "$baseDir/tests/data/samplesheets/samplesheet1.json"
                 outdir = "results"
 
                 gm_thresholds = "2,1,0.5"
@@ -99,10 +104,11 @@ nextflow_pipeline {
 
     test("Test fail pipeline with single threshold set to 1") {
         tag "pipeline_thresh_1_fail"
+        tag "json_samplesheet"
 
         when {
             params {
-                input = "$baseDir/tests/data/samplesheets/samplesheet1.csv"
+                input = "$baseDir/tests/data/samplesheets/samplesheet1.json"
                 outdir = "results"
 
                 gm_thresholds = "1"
@@ -117,10 +123,11 @@ nextflow_pipeline {
 
     test("Test pipeline with single threshold set to 1") {
         tag "pipeline_thresh_1_success"
+        tag "json_samplesheet"
 
         when {
             params {
-                input = "$baseDir/tests/data/samplesheets/samplesheet_thresh_1.csv"
+                input = "$baseDir/tests/data/samplesheets/samplesheet_thresh_1.json"
                 outdir = "results"
 
                 gm_thresholds = "1"
@@ -162,10 +169,11 @@ nextflow_pipeline {
 
     test("Test fail pipeline with threshold set to 1,0") {
         tag "pipeline_thresh_1_0_fail"
+        tag "json_samplesheet"
 
         when {
             params {
-                input = "$baseDir/tests/data/samplesheets/samplesheet1.csv"
+                input = "$baseDir/tests/data/samplesheets/samplesheet1.json"
                 outdir = "results"
 
                 gm_thresholds = "1,0"
@@ -180,10 +188,11 @@ nextflow_pipeline {
 
     test("Test pipeline with threshold set to 1,0") {
         tag "pipeline_thresh_1_0_success"
+        tag "json_samplesheet"
 
         when {
             params {
-                input = "$baseDir/tests/data/samplesheets/samplesheet_thresh_1_0.csv"
+                input = "$baseDir/tests/data/samplesheets/samplesheet_thresh_1_0.json"
                 outdir = "results"
 
                 gm_thresholds = "1,0"

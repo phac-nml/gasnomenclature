@@ -1,5 +1,5 @@
 {
-    "$schema": "https://json-schema.org/draft-07/schema",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://raw.githubusercontent.com/phac-nml/gasnomenclature/main/assets/schema_input.json",
     "title": "phac-nml/gasnomenclature pipeline - params.input schema",
     "description": "Schema for the file provided with params.input",
@@ -8,14 +8,14 @@
         "type": "object",
         "properties": {
             "sample": {
-                "type": "string",
+                "type": ["string", "integer", "number", "boolean"],
                 "pattern": "^\\S+$",
                 "meta": ["irida_id"],
                 "unique": true,
                 "errorMessage": "Sample name must be provided and cannot contain spaces"
             },
             "sample_name": {
-                "type": "string",
+                "type": ["string", "integer", "number", "boolean"],
                 "meta": ["id"],
                 "errorMessage": "Sample name is optional, if provided will replace sample for filenames and outputs"
             },
@@ -26,8 +26,8 @@
                 "errorMessage": "MLST JSON file from locidex report, cannot contain spaces and must have the extension: '.mlst.json', '.mlst.json.gz', '.mlst.subtyping.json', or 'mlst.subtyping.json.gz'"
             },
             "genomic_address_name": {
-                "type": "string",
-                "pattern": "^\\d+(\\.\\d+)*$",
+                "type": ["string", "integer", "number", "boolean"],
+                "pattern": "^$|^\\d+(\\.\\d+)*$",
                 "meta": ["genomic_address_name"],
                 "description": "The loci-based typing identifier (genomic address name) of the sample",
                 "error_message": "Invalid loci-based typing identifier. Please ensure that the genomic address name follows the correct format, consisting of one or more digits separated by periods. Example of a valid identifier: '1.1.1'. Please review and correct the entry"

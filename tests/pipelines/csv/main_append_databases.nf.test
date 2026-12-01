@@ -1,10 +1,11 @@
 nextflow_pipeline {
 
-    name "Integration Tests for appending additional profiles and cluster addresses"
+    name "Integration Tests for appending additional profiles and cluster addresses (CSV)"
     script "main.nf"
 
     test("Test pipeline when profile and cluster databases provided") {
         tag "pipeline_databases_appended"
+        tag "csv_samplesheet"
 
         when {
             params {
@@ -62,6 +63,7 @@ nextflow_pipeline {
 
     test("Test fail pipeline if only the profiles database provided") {
         tag "pipeline_failure_only_profiles_database"
+        tag "csv_samplesheet"
 
         when {
             params {
@@ -83,6 +85,7 @@ nextflow_pipeline {
 
     test("Test fail pipeline if only the clusters database provided") {
         tag "pipeline_failure_only_clusters_database"
+        tag "csv_samplesheet"
 
         when {
             params {
@@ -101,6 +104,7 @@ nextflow_pipeline {
 
     test("Test pipeline when profile and cluster databases provided are gzipped") {
         tag "pipeline_databases_appended_gz"
+        tag "csv_samplesheet"
 
         when {
             params {
@@ -141,6 +145,7 @@ nextflow_pipeline {
 
     test("Test pipeline when appended profiles or clusters have sample_id overlap") {
         tag "pipeline_databases_sampleid_overlap"
+        tag "csv_samplesheet"
 
         when {
             params {
@@ -181,6 +186,7 @@ nextflow_pipeline {
 
     test("Test fail pipeline if profile database loci are mismatched to samplesheet") {
         tag "pipeline_failure_mismatch_profile_database_loci"
+        tag "csv_samplesheet"
 
         when {
             params {
@@ -203,6 +209,7 @@ nextflow_pipeline {
 
     test("Test fail pipeline if cluster database loci are mismatched to samplesheet") {
         tag "pipeline_failure_mismatch_cluster_database_loci"
+        tag "csv_samplesheet"
 
         when {
             params {
@@ -225,6 +232,7 @@ nextflow_pipeline {
 
     test("Test pipeline when profile and cluster databases provided and preprocessing") {
         tag "pipeline_databases_appended_preprocessed"
+        tag "csv_samplesheet"
 
         when {
             params {

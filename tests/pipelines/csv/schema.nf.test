@@ -1,10 +1,11 @@
 nextflow_pipeline {
 
-    name "GAS Nomenclature JSON Output Schema Integration Testing"
+    name "GAS Nomenclature JSON Output Schema Integration Testing (CSV)"
     script "main.nf"
 
     test("Schema - Bad File") {
         tag "schema_bad_file"
+        tag "csv_samplesheet"
         config "${projectDir}/tests/configs/iridanext_bad_file.config"
 
         when{
@@ -26,6 +27,7 @@ nextflow_pipeline {
 
     test("Schema - Bad Metadata") {
         tag "schema_bad_metadata"
+        tag "csv_samplesheet"
         config "${projectDir}/tests/configs/iridanext_bad_metadata.config"
 
         when{

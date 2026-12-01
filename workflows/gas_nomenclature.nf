@@ -4,8 +4,8 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-include { paramsSummaryLog; paramsSummaryMap; fromSamplesheet  } from 'plugin/nf-validation'
-include { loadIridaSampleIds                                   } from 'plugin/nf-iridanext'
+include { samplesheetToList  } from 'plugin/nf-schema'
+include { loadIridaSampleIds } from 'plugin/nf-iridanext'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -81,32 +81,59 @@ workflow GAS_NOMENCLATURE {
     def processedMLST  = [] as Set
 
     // Create a new channel of metadata from a sample sheet
-    // NB: `input` corresponds to `params.input` and associated sample sheet schema
-    pre_input = Channel.fromSamplesheet("input")
-    // and remove non-alphanumeric characters in sample_names (meta.id), whilst also correcting for duplicate sample_names (meta.id)
-    .map { meta, mlst_file ->
-            uniqueMLST = true
-            if (!meta.id) {
-                meta.id = meta.irida_id
-            } else {
-                // Non-alphanumeric characters (excluding _,-,.) will be replaced with "_"
-                meta.id = meta.id.replaceAll(/[^A-Za-z0-9_.\-]/, '_')
-            }
-            // Ensure ID is unique by appending meta.irida_id if needed
-            while (processedIDs.contains(meta.id)) {
-                meta.id = "${meta.id}_${meta.irida_id}"
-            }
-            // Check if the MLST file is unique
-            if (processedMLST.contains(mlst_file.baseName)) {
-                uniqueMLST = false
-            }
-            // Add the ID to the set of processed IDs
-            processedIDs << meta.id
-            processedMLST << mlst_file.baseName
-            tuple(meta, mlst_file, uniqueMLST)}.loadIridaSampleIds()
+    input = Channel.fromList(samplesheetToList(params.input, "assets/schema_input.json"))
+
+    // Cast all the metadata to strings:
+    // This is to fix a bug with loading CSV sample sheets with nf-schema.
+    // Must be done before ID replacement below.
+    input = input.map { meta, mlst_file ->
+
+        // This prevents empty metadata from being converted to the "[]" string,
+        // which causes problems when correcting IDs below.
+        convert_to_string = ["irida_id", "id", "genomic_address_name"]
+
+        // for each key:
+        //   if key is one to convert:
+        //     if value for key exists (not null):
+        //       convert to string
+        //     else (null):
+        //       convert to empty string ("")
+        //   else:
+        //     leave unchanged
+        meta = meta.collectEntries([:]){ key, value ->
+            convert_to_string.contains(key) ? (meta[key] ? [key, value.toString()] : [key, ""]) : [key, value]
+        }
+
+        tuple(meta, mlst_file)
+    }
+
+    // Remove non-alphanumeric characters in sample_names (meta.id), whilst also correcting for duplicate sample_names (meta.id)
+    input = input.map { meta, mlst_file ->
+        uniqueMLST = true
+
+        if (!meta.id || meta.id.toString() == "") {
+            meta.id = meta.irida_id
+        }
+
+        // Non-alphanumeric characters (excluding _,-,.) will be replaced with "_"
+        meta.id = meta.id.replaceAll(/[^A-Za-z0-9_.\-]/, '_')
+
+        // Ensure ID is unique by appending meta.irida_id if needed
+        while (processedIDs.contains(meta.id)) {
+            meta.id = "${meta.id}_${meta.irida_id}"
+        }
+        // Check if the MLST file is unique
+        if (processedMLST.contains(mlst_file.baseName)) {
+            uniqueMLST = false
+        }
+        // Add the ID to the set of processed IDs
+        processedIDs << meta.id
+        processedMLST << mlst_file.baseName
+        tuple(meta, mlst_file, uniqueMLST)
+    }.loadIridaSampleIds()
 
     // For the MLST files that are not unique, rename them
-    pre_input
+    input = input
         .branch { meta, mlst_file, uniqueMLST ->
             keep: uniqueMLST == true // Keep the unique MLST files as is
             replace: uniqueMLST == false // Rename the non-unique MLST files to avoid collisions
@@ -217,7 +244,7 @@ workflow GAS_NOMENCLATURE {
     // Step 1: Generate the expected_clusters.txt file from the addresses of the provided reference samples
 
     clusters = input.filter { meta, file ->
-        meta.genomic_address_name != null
+        meta.genomic_address_name != null && meta.genomic_address_name.toString() != ""
     }.collect { meta, file ->
         meta
     }.ifEmpty([])
