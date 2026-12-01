@@ -94,7 +94,7 @@ workflow GAS_NOMENCLATURE {
         //     if value for key exists (not null and not []):
         //       convert to string
         //     else (null):
-        //       convert to empty string ("") (prevents nulls from being converted to a "[]" String.)
+        //       convert to empty string ("") (prevents nulls and [] from being converted incorrectly)
         //   else:
         //     leave unchanged
         meta = meta.collectEntries([:]){ key, value ->
