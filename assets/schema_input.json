@@ -27,7 +27,7 @@
             },
             "genomic_address_name": {
                 "type": ["string", "integer", "number", "boolean"],
-                "pattern": "^\\d*(\\.\\d+)*$",
+                "pattern": "^$|^\\d+(\\.\\d+)*$",
                 "meta": ["genomic_address_name"],
                 "description": "The loci-based typing identifier (genomic address name) of the sample",
                 "error_message": "Invalid loci-based typing identifier. Please ensure that the genomic address name follows the correct format, consisting of one or more digits separated by periods. Example of a valid identifier: '1.1.1'. Please review and correct the entry"
