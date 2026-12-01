@@ -101,7 +101,7 @@ workflow GAS_NOMENCLATURE {
         //   else:
         //     leave unchanged
         meta = meta.collectEntries([:]){ key, value ->
-            convert_to_string.contains(key) ? (meta[key] ? [key, value.toString()] : [key, ""]) : [key, value]
+            convert_to_string.contains(key) ? (meta[key] != null ? [key, value.toString()] : [key, ""]) : [key, value]
         }
 
         tuple(meta, mlst_file)
